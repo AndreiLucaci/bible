@@ -35,6 +35,11 @@
     }
   },
   "dailyBible": {
+    "errors": { "missingApiKey": "Textul Bibliei nu este disponibil deoarece cheia aplicației YouVersion nu este configurată. Setează REACT_APP_YVP_APP_KEY în mediul aplicației." },
+    "program": {
+      "label": "Plan de citire",
+      "options": { "legacy": "Clasic", "balanced": "Echilibrat" }
+    },
     "reading": {
       "books": {
         "GEN": "Geneza",

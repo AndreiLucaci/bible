@@ -14,6 +14,11 @@
     }
   },
   "dailyBible": {
+    "errors": { "missingApiKey": "Der Bibeltext ist nicht verfügbar, da der YouVersion-App-Schlüssel nicht konfiguriert ist. Setze REACT_APP_YVP_APP_KEY in der App-Umgebung." },
+    "program": {
+      "label": "Leseplan",
+      "options": { "legacy": "Bisherig", "balanced": "Ausgewogen" }
+    },
     "reading": {
       "books": {
         "GEN": "Genesis", "EXO": "Exodus", "LEV": "Levitikus", "NUM": "Numeri", "DEU": "Deuteronomium",

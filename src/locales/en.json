@@ -35,6 +35,11 @@
     }
   },
   "dailyBible": {
+    "errors": { "missingApiKey": "Bible text is unavailable because the YouVersion app key is not configured. Set REACT_APP_YVP_APP_KEY in the app environment." },
+    "program": {
+      "label": "Reading plan",
+      "options": { "legacy": "Legacy", "balanced": "Balanced" }
+    },
     "reading": {
       "books": {
         "GEN": "Genesis",

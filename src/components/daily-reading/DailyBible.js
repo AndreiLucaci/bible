@@ -1,12 +1,12 @@
 import "./DailyBible.css";
 
-import { Accordion, AccordionDetails, AccordionSummary, Button, Paper, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, MenuItem, Paper, Select, Typography } from "@mui/material";
 import { BibleTextView, BibleVersionPicker } from "@youversion/platform-react-ui";
 import React, { useEffect, useMemo, useState } from "react";
 
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { getPassage } from "../../bible/program";
+import { getDefaultProgram, getPassage, getProgramStorageKey, PROGRAMS } from "../../bible/program";
 import { localizeReference } from "../../bible/mapper";
 import { toYouVersionRequests } from "../../api/createRequest";
 import { useTranslation } from "react-i18next";
@@ -21,9 +21,13 @@ const getInitialVersionId = () => {
   return savedVersionId || DEFAULT_VERSION_ID;
 };
 
-export const DailyBible = () => {
+const DailyBibleContent = () => {
   const { i18n, t } = useTranslation();
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedProgram, setSelectedProgram] = useState(() => {
+    const savedProgram = window.localStorage.getItem(getProgramStorageKey());
+    return Object.values(PROGRAMS).includes(savedProgram) ? savedProgram : getDefaultProgram();
+  });
   const [versionId, setVersionId] = useState(getInitialVersionId);
   const { version } = useVersion(versionId);
 
@@ -42,8 +46,12 @@ export const DailyBible = () => {
     window.localStorage.setItem(VERSION_STORAGE_KEY, String(versionId));
   }, [versionId]);
 
+  useEffect(() => {
+    window.localStorage.setItem(getProgramStorageKey(selectedDate), selectedProgram);
+  }, [selectedDate, selectedProgram]);
+
   const { result, oldTestament, newTestament } = useMemo(() => {
-    const result = getPassage(selectedDate, i18n.resolvedLanguage);
+    const result = getPassage(selectedDate, i18n.resolvedLanguage, selectedProgram);
     const [oldTestament, newTestament] = toYouVersionRequests(result.forToday);
 
     return {
@@ -51,7 +59,7 @@ export const DailyBible = () => {
       oldTestament,
       newTestament,
     };
-  }, [i18n.resolvedLanguage, selectedDate]);
+  }, [i18n.resolvedLanguage, selectedDate, selectedProgram]);
 
   const handleDateChange = (date) => {
     if (!date || Number.isNaN(date.getTime())) {
@@ -59,6 +67,8 @@ export const DailyBible = () => {
     }
 
     setSelectedDate(date);
+    const savedProgram = window.localStorage.getItem(getProgramStorageKey(date));
+    setSelectedProgram(Object.values(PROGRAMS).includes(savedProgram) ? savedProgram : getDefaultProgram(date));
 
     setExpanded({
       oldTestament: false,
@@ -100,6 +110,20 @@ export const DailyBible = () => {
           </div>
 
           <div className="daily-bible-controls">
+            <div className="daily-bible-version-picker">
+              <Typography className="daily-bible-control-label">{t("dailyBible.program.label")}</Typography>
+              <Select
+                className="daily-bible-version-trigger"
+                value={selectedProgram}
+                onChange={(event) => setSelectedProgram(event.target.value)}
+                inputProps={{ "aria-label": t("dailyBible.program.label") }}
+                size="small"
+              >
+                <MenuItem value={PROGRAMS.LEGACY}>{t("dailyBible.program.options.legacy")}</MenuItem>
+                <MenuItem value={PROGRAMS.BALANCED}>{t("dailyBible.program.options.balanced")}</MenuItem>
+              </Select>
+            </div>
+
             <div className="daily-bible-version-picker">
               <Typography className="daily-bible-control-label">{t("dailyBible.controls.version")}</Typography>
 
@@ -203,4 +227,18 @@ export const DailyBible = () => {
       </Paper>
     </main>
   );
+};
+
+export const DailyBible = () => {
+  const { t } = useTranslation();
+
+  if (!process.env.REACT_APP_YVP_APP_KEY) {
+    return (
+      <main className="daily-bible-page">
+        <Alert severity="warning">{t("dailyBible.errors.missingApiKey")}</Alert>
+      </main>
+    );
+  }
+
+  return <DailyBibleContent />;
 };

@@ -14,6 +14,11 @@
     }
   },
   "dailyBible": {
+    "errors": { "missingApiKey": "Il testo biblico non è disponibile perché la chiave dell’app YouVersion non è configurata. Imposta REACT_APP_YVP_APP_KEY nell’ambiente dell’app." },
+    "program": {
+      "label": "Piano di lettura",
+      "options": { "legacy": "Precedente", "balanced": "Bilanciato" }
+    },
     "reading": {
       "books": {
         "GEN": "Genesi", "EXO": "Esodo", "LEV": "Levitico", "NUM": "Numeri", "DEU": "Deuteronomio",

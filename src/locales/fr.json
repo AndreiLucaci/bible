@@ -14,6 +14,11 @@
     }
   },
   "dailyBible": {
+    "errors": { "missingApiKey": "Le texte biblique est indisponible, car la clé d’application YouVersion n’est pas configurée. Définissez REACT_APP_YVP_APP_KEY dans l’environnement de l’application." },
+    "program": {
+      "label": "Plan de lecture",
+      "options": { "legacy": "Classique", "balanced": "Équilibré" }
+    },
     "reading": {
       "books": {
         "GEN": "Genèse", "EXO": "Exode", "LEV": "Lévitique", "NUM": "Nombres", "DEU": "Deutéronome",

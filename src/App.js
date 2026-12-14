@@ -24,7 +24,10 @@ function App() {
       <div className="app-main">
         <Routes>
           <Route path="/daily-reading" element={<DailyBible />} />
-          <Route path="/bible" element={<Bible />} />
+          <Route
+            path="/bible"
+            element={process.env.REACT_APP_YVP_APP_KEY ? <Bible /> : <Navigate to="/daily-reading" replace />}
+          />
           <Route path="*" element={<Navigate to="/daily-reading" replace />} />
         </Routes>
       </div>
